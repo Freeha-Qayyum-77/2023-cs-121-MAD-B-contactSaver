@@ -5,6 +5,16 @@
     android:orientation="vertical"
     android:padding="20dp">
 
+    <ImageView
+        android:id="@+id/ivProfile"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:layout_gravity="center_horizontal"
+        android:src="@drawable/ic_person"
+        android:scaleType="centerCrop"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/circle_bg"/>
+
     <EditText
         android:id="@+id/etEditName"
         android:layout_width="match_parent"
@@ -20,5 +30,7 @@
         android:hint="Edit Phone Number"
         android:inputType="phone"
         android:maxLength="11" />
+
+
 
 </LinearLayout>

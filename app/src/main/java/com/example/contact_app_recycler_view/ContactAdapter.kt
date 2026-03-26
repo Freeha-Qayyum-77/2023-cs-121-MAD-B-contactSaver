@@ -1,9 +1,11 @@
 package com.example.contact_app_recycler_view
 
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
@@ -12,10 +14,12 @@ class ContactAdapter(
     private val listener: OnContactActionListener
 ) : RecyclerView.Adapter<ContactAdapter.ContactViewHolder>() {
 
+    private var filteredList = contactList.toMutableList()
+
     interface OnContactActionListener {
-        fun onItemClick(position: Int)
-        fun onEditClick(position: Int)
-        fun onDeleteClick(position: Int)
+        fun onItemClick(contact: Contact)
+        fun onEditClick(contact: Contact)
+        fun onDeleteClick(contact: Contact)
     }
 
     class ContactViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -23,6 +27,18 @@ class ContactAdapter(
         val tvContactPhone: TextView = itemView.findViewById(R.id.tvContactPhone)
         val btnEdit: Button = itemView.findViewById(R.id.btnEdit)
         val btnDelete: Button = itemView.findViewById(R.id.btnDelete)
+        val ivProfile: ImageView = itemView.findViewById(R.id.ivProfile)
+    }
+
+    fun filter(query: String) {
+        filteredList = if (query.isEmpty()) {
+            contactList.toMutableList()
+        } else {
+            contactList.filter {
+                it.name.lowercase().contains(query.lowercase())
+            }.toMutableList()
+        }
+        notifyDataSetChanged()
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ContactViewHolder {
@@ -32,25 +48,23 @@ class ContactAdapter(
     }
 
     override fun onBindViewHolder(holder: ContactViewHolder, position: Int) {
-        val currentContact = contactList[position]
+        val contact = filteredList[position]
 
-        holder.tvContactName.text = currentContact.name
-        holder.tvContactPhone.text = currentContact.phone
+        holder.tvContactName.text = contact.name
+        holder.tvContactPhone.text = contact.phone
 
-        holder.itemView.setOnClickListener {
-            listener.onItemClick(position)
+        // Set profile image
+        if (!contact.photoUri.isNullOrEmpty()) {
+            holder.ivProfile.setImageURI(Uri.parse(contact.photoUri))
+        } else {
+            holder.ivProfile.setImageResource(R.drawable.ic_person)
         }
 
-        holder.btnEdit.setOnClickListener {
-            listener.onEditClick(position)
-        }
-
-        holder.btnDelete.setOnClickListener {
-            listener.onDeleteClick(position)
-        }
+        // Click listeners
+        holder.itemView.setOnClickListener { listener.onItemClick(contact) }
+        holder.btnEdit.setOnClickListener { listener.onEditClick(contact) }
+        holder.btnDelete.setOnClickListener { listener.onDeleteClick(contact) }
     }
 
-    override fun getItemCount(): Int {
-        return contactList.size
-    }
+    override fun getItemCount(): Int = filteredList.size
 }
